@@ -1,0 +1,7 @@
+.git
+.DS_Store
+certs/
+data/
+**/__pycache__/
+*.pyc
+

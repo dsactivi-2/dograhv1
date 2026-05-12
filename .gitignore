@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+
+# Nginx/certs (if you add them)
+certs/
+
+# Local data (optional if you ever switch from named volumes)
+data/
+
