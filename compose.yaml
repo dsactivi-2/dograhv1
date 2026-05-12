@@ -3,7 +3,7 @@ services:
   # DATABASE (PostgreSQL with pgvector)
   # ============================================
   postgres:
-    image: pgvector/pgvector@sha256:494dff7e67e7bc2c826b94c331364978d145ebb86fd338154138b084223b7f67
+    image: ghcr.io/dsactivi-2/dograh-postgres:activi8of11
     container_name: dograh-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
@@ -27,7 +27,7 @@ services:
   # CACHE (Redis)
   # ============================================
   redis:
-    image: redis@sha256:3e1b24a1a8f24ff926b15e5ace8c38a03e5657fb66e1fc7e5188e315aa5fa094
+    image: ghcr.io/dsactivi-2/dograh-redis:activi9of11
     container_name: dograh-redis
     command: redis-server --requirepass ${REDIS_PASSWORD:-redissecret}
     # Production: consider binding to 127.0.0.1 or removing host port entirely.
@@ -52,7 +52,7 @@ services:
   # OBJECT STORAGE (MinIO only)
   # ============================================
   minio:
-    image: minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    image: ghcr.io/dsactivi-2/dograh-minio:activi10of11
     container_name: dograh-minio
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
@@ -78,7 +78,7 @@ services:
   # DOGRAH API (Backend)
   # ============================================
   api:
-    image: ghcr.io/dograh-hq/dograh-api@sha256:2995b438e64a8f199a7e998b7c5947a10e1b89ef9bdf62025b469945c721e537
+    image: ghcr.io/dsactivi-2/dograh-api:activi1of11
     container_name: dograh-api
     depends_on:
       postgres:
@@ -128,7 +128,7 @@ services:
   # DOGRAH UI (Frontend)
   # ============================================
   ui:
-    image: ghcr.io/dograh-hq/dograh-ui@sha256:62f57ac6e709a306dfe1c28814d38d9ca70999e223c3f4eae9c616e7143bbb9f
+    image: ghcr.io/dsactivi-2/dograh-ui:activi2of11
     container_name: dograh-ui
     depends_on:
       - api
@@ -151,10 +151,7 @@ services:
   # INSPECTOR (Local report page)
   # ============================================
   inspector:
-    image: ${INSPECTOR_IMAGE:-dograh-inspector:local}
-    build:
-      context: .
-      dockerfile: inspector/Dockerfile
+    image: ghcr.io/dsactivi-2/dograh-inspector:activi4of11
     container_name: dograh-inspector
     depends_on:
       - api
@@ -190,7 +187,7 @@ services:
   # OBSERVABILITY (optional: persistent logs UI)
   # ============================================
   loki:
-    image: grafana/loki:3.1.0
+    image: ghcr.io/dsactivi-2/dograh-loki:activi6of11
     profiles:
       - observability
     container_name: dograh-loki
@@ -205,7 +202,7 @@ services:
     restart: unless-stopped
 
   promtail:
-    image: grafana/promtail:3.1.0
+    image: ghcr.io/dsactivi-2/dograh-promtail:activi7of11
     profiles:
       - observability
     container_name: dograh-promtail
@@ -219,8 +216,23 @@ services:
       - dograh-network
     restart: unless-stopped
 
+  # ============================================
+  # DOGRAH SDK (optional, inside container)
+  # ============================================
+  sdk:
+    profiles:
+      - sdk
+    image: ghcr.io/dsactivi-2/dograh-sdk:activi3of11
+    container_name: dograh-sdk
+    depends_on:
+      - api
+    environment:
+      DOGRAH_API_BASE: ${DOGRAH_API_BASE:-http://api:8000}
+    networks:
+      - dograh-network
+    restart: unless-stopped
   grafana:
-    image: grafana/grafana:11.1.0
+    image: ghcr.io/dsactivi-2/dograh-grafana:activi5of11
     profiles:
       - observability
     container_name: dograh-grafana
@@ -243,7 +255,7 @@ services:
   # CLOUDFLARED (Tunnel - always active)
   # ============================================
   cloudflared:
-    image: cloudflare/cloudflared@sha256:6b599ca3e974349ead3286d178da61d291961182ec3fe9c505e1dd02c8ac31b0
+    image: ghcr.io/dsactivi-2/dograh-cloudflared:activi11of11
     container_name: dograh-cloudflared
     # Expose metrics on :2000 inside the network so the API can discover tunnel URLs.
     command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 --url http://api:8000
