@@ -163,6 +163,18 @@ else
 fi
 
 section "API Reachability"
+if container_running dograh-api; then
+  api_cmd="$(docker inspect dograh-api --format '{{join .Config.Cmd " "}}' 2>/dev/null || true)"
+  note "api command: ${api_cmd:-<none>}"
+  if printf '%s\n' "$api_cmd" | grep -Fqx './scripts/start_services_dev.sh'; then
+    pass "api command is pinned to start_services_dev.sh"
+  else
+    warn "api command is not pinned; image default may still bind uvicorn to localhost only"
+  fi
+else
+  warn "Skipping api command check because dograh-api is not running"
+fi
+
 if container_running dograh-sdk; then
   sdk_probe="$(
     docker_exec_py dograh-sdk '

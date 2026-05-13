@@ -114,6 +114,9 @@ services:
 
       # ---- TELEMETRY ----
       ENABLE_TELEMETRY: ${ENABLE_TELEMETRY:-true}
+    # Do not rely on the image default here. Some builds start the API with
+    # a localhost-only bind, which breaks sdk -> api traffic inside Docker.
+    command: ./scripts/start_services_dev.sh
 
     # Production: bind to 127.0.0.1 unless you intentionally expose the API publicly.
     ports:
@@ -265,7 +268,7 @@ services:
     image: ghcr.io/dsactivi-2/dograh-cloudflared:activi11of11
     container_name: dograh-cloudflared
     # Expose metrics on :2000 inside the network so the API can discover tunnel URLs.
-    command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 --url http://api:8000
+    command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 run --token ${CLOUDFLARED_TOKEN}
     networks:
       - dograh-network
     restart: unless-stopped

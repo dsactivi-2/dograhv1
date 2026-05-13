@@ -10,6 +10,7 @@
 
 ## What is now working
 - `sdk` container can be built locally from `sdk-runner/Dockerfile`.
+- `api` service is now explicitly started via `./scripts/start_services_dev.sh` in compose to avoid localhost-only binds in some images.
 - `sdk` container exports all compatible API env names:
   - `DOGRAH_API_BASE`
   - `DOGRAH_API_ENDPOINT`

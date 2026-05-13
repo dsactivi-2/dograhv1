@@ -150,6 +150,23 @@ def ensure_cloudflared_command(body: str):
         body = desired + "\n" + body
     return body, True
 
+def ensure_api_command(body: str):
+    desired = "    command: ./scripts/start_services_dev.sh"
+    cmd_re = re.compile(r"(?m)^    command:.*$")
+    match = cmd_re.search(body)
+    if match:
+        if match.group(0) == desired:
+            return body, False
+        body = body[: match.start()] + desired + body[match.end() :]
+        return body, True
+    image_match = re.search(r"(?m)^    container_name:.*$\n", body)
+    if image_match:
+        body = body[: image_match.end()] + desired + "\n" + body[image_match.end() :]
+    else:
+        body = desired + "\n" + body
+    return body, True
+
+replace_service_block("api", ensure_api_command)
 replace_service_block("sdk", ensure_sdk_env)
 replace_service_block("sdk", ensure_sdk_network)
 replace_service_block("cloudflared", ensure_cloudflared_command)
@@ -174,6 +191,9 @@ fi
 services_to_recreate=()
 if grep -qx 'sdk' "$TMP_SERVICES_FILE" 2>/dev/null; then
   services_to_recreate+=(sdk)
+fi
+if grep -qx 'api' "$TMP_SERVICES_FILE" 2>/dev/null; then
+  services_to_recreate+=(api)
 fi
 if grep -qx 'cloudflared' "$TMP_SERVICES_FILE" 2>/dev/null; then
   services_to_recreate+=(cloudflared)
