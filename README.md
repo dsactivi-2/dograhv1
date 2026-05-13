@@ -49,6 +49,35 @@ python deine_datei.py
 
 Workflows werden per SDK oder UI erstellt/importiert. Kein Volume-Mount nötig.
 
+## SDK / Examples (inside a container, optional)
+
+If you prefer to keep the SDK + examples *inside* Docker, start the optional `sdk`
+profile. This builds a small image that clones `dograh-hq/dograh` and installs
+the SDK inside the container.
+
+Start:
+
+```bash
+docker compose --profile sdk up -d --build
+```
+
+Run examples (inside the container) against the in-network API (`http://api:8000`):
+
+```bash
+docker compose exec sdk bash
+# inside container:
+cd /opt/dograh/examples
+python deine_datei.py
+```
+
+Notes:
+- This image clones from GitHub during build. If you want a pinned version, set
+  `DOGRAH_REF` in `.env` (tag/branch/commit).
+- The image includes `python-dotenv`, so the bundled Python examples can load their `.env`
+  file without a manual `pip install`.
+- The compose stack exports `DOGRAH_API_ENDPOINT`, `DOGRAH_API_URL`, and `DOGRAH_API_BASE`
+  as `http://api:8000` for compatibility with both examples and SDK clients.
+
 ## Production notes (important)
 
 - Change secrets in `.env` before exposing anything publicly:
@@ -148,6 +177,27 @@ docker compose --profile init run --rm seed-templates
 Then open:
 - Templates API: `http://localhost:8000/api/v1/workflow/templates`
 - Inspector page: `http://localhost:3020`
+
+### Use templates in the UI (current UI build)
+
+In the current Dograh UI build, the templates are **not** shown as a separate list under
+`Create Agent` (your dropdown only shows *Agent Builder* and *Blank Canvas*).
+
+Templates are still present in the API, and you can use them in the UI by importing:
+
+1) Export templates to JSON files:
+
+```bash
+python3 ./scripts/export-workflow-templates.py
+```
+
+This writes JSON files to:
+- `/Users/activi/Documents/New project 4/exports/workflow-templates`
+
+2) In the UI go to **Voice Agents** → **Upload Agent Definition** and upload one of the exported JSON files.
+
+If you want “Create from template” directly inside the UI dropdown, we need to build a custom `dograh-ui`
+image from source (UI change).
 
 ## Logs (optional)
 

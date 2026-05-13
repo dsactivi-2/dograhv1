@@ -222,12 +222,19 @@ services:
   sdk:
     profiles:
       - sdk
+    build:
+      context: .
+      dockerfile: sdk-runner/Dockerfile
+      args:
+        DOGRAH_REF: ${DOGRAH_REF:-main}
     image: ghcr.io/dsactivi-2/dograh-sdk:activi3of11
     container_name: dograh-sdk
     depends_on:
       - api
     environment:
       DOGRAH_API_BASE: ${DOGRAH_API_BASE:-http://api:8000}
+      DOGRAH_API_ENDPOINT: ${DOGRAH_API_ENDPOINT:-http://api:8000}
+      DOGRAH_API_URL: ${DOGRAH_API_URL:-http://api:8000}
     networks:
       - dograh-network
     restart: unless-stopped
